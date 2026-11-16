@@ -128,6 +128,11 @@ def cargar_certificaciones(conn):
 
 
 def main():
+    with skillmatch.app.app_context():
+        _cargar()
+
+
+def _cargar():
     skillmatch.init_db()
     conn = skillmatch.get_db()
     creados = 0

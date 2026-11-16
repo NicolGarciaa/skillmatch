@@ -12,16 +12,17 @@ import app as skillmatch
 
 def asignar(correo):
     """Marca como certificador al usuario con ese correo. Devuelve True si existía."""
-    conn = skillmatch.get_db()
-    try:
-        with conn:
-            cur = conn.execute(
-                "UPDATE usuarios SET rol = 'certificador' WHERE correo = ?",
-                (correo.strip().lower(),),
-            )
-        return cur.rowcount > 0
-    finally:
-        conn.close()
+    with skillmatch.app.app_context():
+        conn = skillmatch.get_db()
+        try:
+            with conn:
+                cur = conn.execute(
+                    "UPDATE usuarios SET rol = 'certificador' WHERE correo = ?",
+                    (correo.strip().lower(),),
+                )
+            return cur.rowcount > 0
+        finally:
+            conn.close()
 
 
 if __name__ == "__main__":
