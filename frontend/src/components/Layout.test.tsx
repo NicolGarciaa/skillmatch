@@ -29,6 +29,7 @@ function Pagina() {
       <Route element={<Layout />}>
         <Route index element={<p>Inicio contenido</p>} />
         <Route path="/perfil" element={<p>Perfil contenido</p>} />
+        <Route path="/login" element={<p>Login contenido</p>} />
       </Route>
     </Routes>
   );
@@ -82,35 +83,45 @@ describe("Layout", () => {
     expect(enlacePerfil).toHaveAttribute("aria-current", "page");
   });
 
-  it("presenta la barra como superficie clara con el nombre en el primario", async () => {
+  it("presenta la barra en azul de marca con el nombre y la navegación en blanco", async () => {
     renderizar(<Pagina />);
 
     const marca = await screen.findByRole("link", { name: "SkillMatch" });
     const barra = marca.closest("header")!;
     const estilosBarra = getComputedStyle(barra);
 
-    expect(estilosBarra.backgroundColor).toBe(
-      rgb(tema.palette.background.paper),
+    expect(estilosBarra.backgroundColor).toBe(rgb(tema.palette.primary.main));
+    expect(getComputedStyle(marca).color).toBe(
+      rgb(tema.palette.primary.contrastText),
     );
-    expect(estilosBarra.borderBottomStyle).toBe("solid");
-    expect(estilosBarra.borderBottomWidth).toBe("1px");
-    expect(estilosBarra.borderBottomColor).toBe(rgb(tema.palette.divider));
-    expect(getComputedStyle(marca).color).toBe(rgb(tema.palette.primary.main));
 
     const enlacePerfil = screen.getByRole("link", { name: "Mi perfil" });
     expect(getComputedStyle(enlacePerfil).color).toBe(
-      rgb(tema.palette.text.primary),
+      rgb(tema.palette.primary.contrastText),
     );
   });
 
-  it("marca el enlace de la ruta actual con el color primario", async () => {
+  it("marca el enlace activo con subrayado blanco de 3 px", async () => {
     renderizar(<Pagina />, "/perfil");
 
     const enlacePerfil = await screen.findByRole("link", { name: "Mi perfil" });
     const estilos = getComputedStyle(enlacePerfil);
 
-    expect(estilos.color).toBe(rgb(tema.palette.primary.main));
-    expect(estilos.borderBottomColor).toBe(rgb(tema.palette.primary.main));
+    expect(estilos.color).toBe(rgb(tema.palette.primary.contrastText));
+    expect(estilos.borderBottomStyle).toBe("solid");
+    expect(estilos.borderBottomWidth).toBe("3px");
+    expect(estilos.borderBottomColor).toBe(
+      rgb(tema.palette.primary.contrastText),
+    );
+  });
+
+  it("muestra el botón de cerrar sesión con borde y texto blancos", async () => {
+    renderizar(<Pagina />);
+
+    const boton = await screen.findByRole("button", { name: "Cerrar sesión" });
+    const estilos = getComputedStyle(boton);
+    expect(estilos.color).toBe(rgb(tema.palette.primary.contrastText));
+    expect(estilos.borderColor).toContain("255, 255, 255");
   });
 
   it("abre la navegación en un cajón accesible en pantallas pequeñas", async () => {
@@ -220,5 +231,13 @@ describe("Layout", () => {
     expect(
       await screen.findByText(/Tu sesión terminó\. Inicia sesión de nuevo/),
     ).toBeInTheDocument();
+  });
+
+  it("muestra el pie de página con fondo azul y texto blanco", async () => {
+    renderizar(<Pagina />);
+    await screen.findByRole("link", { name: "Mi perfil" });
+    const pie = screen.getByText(/intercambio de habilidades entre personas/).closest("footer")!;
+    expect(getComputedStyle(pie).backgroundColor).toBe(rgb(tema.palette.primary.main));
+    expect(getComputedStyle(pie).color).toBe(rgb(tema.palette.primary.contrastText));
   });
 });

@@ -324,62 +324,71 @@ export function Perfil() {
         onCerrar={() => setAviso(null)}
       />
 
-      <Card component="section" aria-labelledby="reputacion-titulo">
-        <CardContent>
-          <Typography id="reputacion-titulo" component="h2" variant="h2" gutterBottom>
-            Reputación
-          </Typography>
-          {reputacion ? (
-            <Stack direction="row" spacing={1.5} alignItems="center">
-              <Estrellas valor={reputacion.promedio} />
-              <Typography variant="h3" component="p" aria-hidden="true">
-                {reputacion.promedio.toFixed(1)}
-              </Typography>
-              <Typography color="text.secondary">
-                ({reputacion.cantidad}{" "}
-                {reputacion.cantidad === 1 ? "calificación" : "calificaciones"})
-              </Typography>
-            </Stack>
-          ) : (
-            <Typography color="text.secondary">
-              Aún no tienes calificaciones. Aparecerán cuando completes acuerdos.
+      <Box
+        sx={{
+          display: "grid",
+          gap: 3,
+          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+        }}
+      >
+        <Card component="section" aria-labelledby="reputacion-titulo">
+          <CardContent>
+            <Typography id="reputacion-titulo" component="h2" variant="h2" gutterBottom>
+              Reputación
             </Typography>
-          )}
-        </CardContent>
-      </Card>
+            {reputacion ? (
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                <Estrellas valor={reputacion.promedio} />
+                <Typography variant="h3" component="p" aria-hidden="true">
+                  {reputacion.promedio.toFixed(1)}
+                </Typography>
+                <Typography color="text.secondary">
+                  ({reputacion.cantidad}{" "}
+                  {reputacion.cantidad === 1 ? "calificación" : "calificaciones"})
+                </Typography>
+              </Stack>
+            ) : (
+              <Typography color="text.secondary">
+                Aún no tienes calificaciones. Aparecerán cuando completes acuerdos.
+              </Typography>
+            )}
+          </CardContent>
+        </Card>
 
-      <Card component="section" aria-labelledby="datos-titulo">
-        <CardContent>
-          <Typography id="datos-titulo" component="h2" variant="h2" gutterBottom>
-            Datos de la cuenta
-          </Typography>
-          <form onSubmit={guardarNombre} noValidate>
-            <TextField
-              id="perfil-nombre"
-              label="Nombre"
-              type="text"
-              value={nombre}
-              onChange={(evento) => setNombre(evento.target.value)}
-              autoComplete="name"
-              required
-              error={Boolean(errorNombre)}
-              helperText={errorNombre}
-              disabled={mutacionNombre.enviando}
-              slotProps={{
-                htmlInput: { maxLength: 60, spellCheck: false },
-              }}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={mutacionNombre.enviando}
-              sx={{ mt: 1 }}
-            >
-              {mutacionNombre.enviando ? "Guardando…" : "Guardar nombre"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+        <Card component="section" aria-labelledby="datos-titulo">
+          <CardContent>
+            <Typography id="datos-titulo" component="h2" variant="h2" gutterBottom>
+              Datos de la cuenta
+            </Typography>
+            <form onSubmit={guardarNombre} noValidate>
+              <TextField
+                id="perfil-nombre"
+                label="Nombre"
+                type="text"
+                value={nombre}
+                onChange={(evento) => setNombre(evento.target.value)}
+                autoComplete="name"
+                required
+                error={Boolean(errorNombre)}
+                helperText={errorNombre}
+                disabled={mutacionNombre.enviando}
+                slotProps={{
+                  htmlInput: { maxLength: 60, spellCheck: false },
+                }}
+              />
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={mutacionNombre.enviando}
+                sx={{ mt: 1 }}
+              >
+                {mutacionNombre.enviando ? "Guardando…" : "Guardar nombre"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+      </Box>
 
       <Card component="section" aria-labelledby="agregar-habilidad-titulo">
         <CardContent>

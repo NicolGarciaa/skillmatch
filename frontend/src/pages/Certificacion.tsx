@@ -1,13 +1,9 @@
-import {
-  Alert,
+﻿import {
   Button,
   Card,
   CardContent,
   Chip,
   Link,
-  List,
-  ListItem,
-  ListItemText,
   Stack,
   TextField,
   Typography,
@@ -108,7 +104,7 @@ function ItemSolicitud({
             <Typography
               id={idTitulo}
               component="h2"
-              variant="h2"
+              variant="h3"
               sx={{ overflowWrap: "anywhere" }}
             >
               {item.habilidad.nombre}
@@ -138,9 +134,9 @@ function ItemSolicitud({
           ) : null}
 
           {certificacion?.estado === "rechazada" ? (
-            <Alert severity="warning">
+            <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
               Observación del certificador: {certificacion.observacion}
-            </Alert>
+            </Typography>
           ) : null}
 
           {puedeSolicitar ? (
@@ -251,8 +247,8 @@ function ResolucionSolicitud({
           >
             <Typography
               id={`solicitud-${solicitud.id}-titulo`}
-              component="h2"
-              variant="h2"
+              component="h3"
+              variant="h3"
               sx={{ overflowWrap: "anywhere" }}
             >
               {solicitud.nombreHabilidad}
@@ -308,6 +304,40 @@ function ResolucionSolicitud({
   );
 }
 
+function TarjetaResuelta({ solicitud }: { solicitud: CertificacionApi }) {
+  const idTitulo = `solicitud-resuelta-${solicitud.id}-titulo`;
+  return (
+    <Card component="article" aria-labelledby={idTitulo}>
+      <CardContent>
+        <Stack spacing={1}>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            flexWrap="wrap"
+            alignItems="center"
+          >
+            <Typography
+              id={idTitulo}
+              component="h3"
+              variant="h3"
+              sx={{ overflowWrap: "anywhere" }}
+            >
+              {solicitud.solicitanteNombre} — {solicitud.nombreHabilidad}
+            </Typography>
+            <EstadoChip estado={solicitud.estado} />
+          </Stack>
+          <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
+            {solicitud.observacion
+              ? `Observación: ${solicitud.observacion}`
+              : "Sin observación."}
+          </Typography>
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+}
+
 function PanelUsuario({
   items,
   onSolicitada,
@@ -317,10 +347,6 @@ function PanelUsuario({
 }) {
   return (
     <Stack spacing={2}>
-      <Typography color="text.secondary">
-        Una habilidad certificada genera más confianza. Solicita la validación de
-        las habilidades que ofreces y un certificador revisará tu evidencia.
-      </Typography>
       {items.length === 0 ? (
         <Card component="section" aria-labelledby="sin-habilidades-certificar">
           <CardContent>
@@ -365,11 +391,6 @@ function PanelCertificador({
 }) {
   return (
     <Stack spacing={3}>
-      <Alert severity="info">
-        Eres <strong>certificador</strong>: revisa la evidencia de cada solicitud y
-        aprueba o rechaza la habilidad. No puedes resolver tus propias solicitudes.
-      </Alert>
-
       <Card component="section" aria-labelledby="pendientes-titulo">
         <CardContent>
           <Typography
@@ -413,38 +434,11 @@ function PanelCertificador({
               Aún no has resuelto solicitudes.
             </Typography>
           ) : (
-            <List>
-            {resueltas.map((solicitud) => (
-              <ListItem key={solicitud.id} divider alignItems="flex-start">
-                <ListItemText
-                  sx={{
-                    minWidth: 0,
-                    "& .MuiListItemText-primary": { overflowWrap: "anywhere" },
-                    "& .MuiListItemText-secondary": { overflowWrap: "anywhere" },
-                  }}
-                  primary={
-                    <Stack
-                      direction="row"
-                      spacing={1}
-                      useFlexGap
-                      flexWrap="wrap"
-                      alignItems="center"
-                    >
-                      <Typography component="span">
-                        {solicitud.solicitanteNombre} — {solicitud.nombreHabilidad}
-                      </Typography>
-                      <EstadoChip estado={solicitud.estado} />
-                    </Stack>
-                  }
-                  secondary={
-                    solicitud.observacion
-                      ? `Observación: ${solicitud.observacion}`
-                      : "Sin observación."
-                  }
-                />
-              </ListItem>
-            ))}
-          </List>
+            <Stack spacing={2}>
+              {resueltas.map((solicitud) => (
+                <TarjetaResuelta key={solicitud.id} solicitud={solicitud} />
+              ))}
+            </Stack>
           )}
         </CardContent>
       </Card>
@@ -482,11 +476,7 @@ export function Certificacion() {
           <>
             <EncabezadoPagina
               titulo="Certificación de habilidades"
-              descripcion={
-                datos.role === "certificador"
-                  ? "Revisa las solicitudes de la comunidad y resuelve cada caso."
-                  : "Solicita la validación de las habilidades que ofreces."
-              }
+              descripcion="Solicita o revisa la certificación de las habilidades de la comunidad."
             />
 
             {datos.role === "certificador" ? (

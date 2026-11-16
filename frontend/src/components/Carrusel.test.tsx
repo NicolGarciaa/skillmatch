@@ -53,13 +53,36 @@ describe("Carrusel", () => {
     vi.unstubAllGlobals();
   });
 
-  it("ofrece cuatro diapositivas con título, texto, botón e ilustración", () => {
+  it("ofrece cuatro diapositivas con título, texto, botón e imagen con atributos", () => {
     renderizar(<Carrusel />);
 
     const diapositivas = screen.getAllByRole("group", { hidden: true });
     expect(diapositivas).toHaveLength(4);
 
-    for (const diapositiva of diapositivas) {
+    const esperadas = [
+      {
+        src: "/img/carrusel/slide-1.webp",
+        alt: "Persona trabajando en su computador portátil",
+        loading: "eager",
+      },
+      {
+        src: "/img/carrusel/slide-2.webp",
+        alt: "Dos personas conversando en una mesa",
+        loading: "lazy",
+      },
+      {
+        src: "/img/carrusel/slide-3.webp",
+        alt: "Calculadora y cuaderno sobre un escritorio",
+        loading: "lazy",
+      },
+      {
+        src: "/img/carrusel/slide-4.webp",
+        alt: "Apretón de manos con entrega de un certificado",
+        loading: "lazy",
+      },
+    ];
+
+    diapositivas.forEach((diapositiva, i) => {
       expect(
         within(diapositiva).getByRole("heading", { level: 3, hidden: true })
           .textContent,
@@ -68,11 +91,29 @@ describe("Carrusel", () => {
         within(diapositiva).getByRole("link", { hidden: true }).textContent,
       ).not.toBe("");
 
-      const ilustracion = diapositiva.querySelector("svg");
-      expect(ilustracion).not.toBeNull();
-      expect(ilustracion).toHaveAttribute("aria-hidden", "true");
-      expect(ilustracion).toHaveAttribute("focusable", "false");
-    }
+      const imagen = diapositiva.querySelector(
+        `img[alt="${esperadas[i].alt}"]`,
+      ) as HTMLImageElement | null;
+      expect(imagen).not.toBeNull();
+      expect(imagen).toHaveAttribute("src", esperadas[i].src);
+      expect(imagen).toHaveAttribute("width", "600");
+      expect(imagen).toHaveAttribute("height", "400");
+      expect(imagen).toHaveAttribute("loading", esperadas[i].loading);
+    });
+  });
+
+  it("muestra respaldo SVG si la imagen falla", () => {
+    renderizar(<Carrusel />);
+    const imagen = within(diapositivaVisible()).getByRole("img", {
+      name: "Persona trabajando en su computador portátil",
+    });
+    fireEvent.error(imagen);
+
+    const visible = diapositivaVisible();
+    expect(within(visible).queryByRole("img")).not.toBeInTheDocument();
+    const svg = visible.querySelector("svg");
+    expect(svg).not.toBeNull();
+    expect(svg).toHaveAttribute("aria-hidden", "true");
   });
 
   it("muestra una sola diapositiva y oculta las demás del foco y de la lectura", () => {
@@ -118,7 +159,6 @@ describe("Carrusel", () => {
       expect(indicador.getAttribute("aria-current")).toBe(
         indice === 1 ? "true" : null,
       );
-      // Los controles son botones nativos: Enter y Espacio los activan.
       expect(indicador.tagName).toBe("BUTTON");
     }
   });
@@ -132,10 +172,10 @@ describe("Carrusel", () => {
 
     expect(controles).toEqual([
       "Diapositiva anterior",
-      "Ir a la diapositiva 1: Publica lo que sabes",
-      "Ir a la diapositiva 2: Encuentra compatibilidad",
-      "Ir a la diapositiva 3: Acuerda con transparencia",
-      "Ir a la diapositiva 4: Construye reputación",
+      "Ir a la diapositiva 1: Intercambia lo que sabes",
+      "Ir a la diapositiva 2: Encuentra coincidencias",
+      "Ir a la diapositiva 3: Compensación calculada y transparente",
+      "Ir a la diapositiva 4: Construye confianza",
       "Diapositiva siguiente",
     ]);
   });
@@ -150,9 +190,6 @@ describe("Carrusel", () => {
       screen.getByRole("button", { name: "Diapositiva siguiente" }),
     );
 
-    // En ancho reducido la fila se centra, se envuelve y aprieta su separación
-    // y su relleno; con `space-between` y la separación ancha el botón de
-    // avanzar desbordaba a 320 px y la tarjeta lo recortaba.
     const base = declaracionesBase(fila!);
     expect(base).toContain("justify-content:center");
     expect(base).toContain("flex-wrap:wrap");
@@ -170,19 +207,19 @@ describe("Carrusel", () => {
   it("cambia de diapositiva con las flechas y con los indicadores", () => {
     renderizar(<Carrusel />);
 
-    expect(tituloVisible()).toBe("Publica lo que sabes");
+    expect(tituloVisible()).toBe("Intercambia lo que sabes");
 
     fireEvent.click(screen.getByRole("button", { name: "Diapositiva siguiente" }));
-    expect(tituloVisible()).toBe("Encuentra compatibilidad");
+    expect(tituloVisible()).toBe("Encuentra coincidencias");
 
     fireEvent.click(
       screen.getByRole("button", { name: /^Ir a la diapositiva 4: / }),
     );
-    expect(tituloVisible()).toBe("Construye reputación");
+    expect(tituloVisible()).toBe("Construye confianza");
     expect(diapositivaVisible()).toHaveAttribute("aria-label", "4 de 4");
 
     fireEvent.click(screen.getByRole("button", { name: "Diapositiva anterior" }));
-    expect(tituloVisible()).toBe("Acuerda con transparencia");
+    expect(tituloVisible()).toBe("Compensación calculada y transparente");
   });
 
   it("anuncia la posición cada vez que cambia la diapositiva", () => {
@@ -191,20 +228,20 @@ describe("Carrusel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Diapositiva siguiente" }));
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Diapositiva 2 de 4: Encuentra compatibilidad",
+      "Diapositiva 2 de 4: Encuentra coincidencias",
     );
   });
 
   it("avanza solo cada 6 segundos", () => {
     renderizar(<Carrusel />);
 
-    expect(tituloVisible()).toBe("Publica lo que sabes");
+    expect(tituloVisible()).toBe("Intercambia lo que sabes");
 
     avanzar(INTERVALO_CARRUSEL);
-    expect(tituloVisible()).toBe("Encuentra compatibilidad");
+    expect(tituloVisible()).toBe("Encuentra coincidencias");
 
     avanzar(INTERVALO_CARRUSEL);
-    expect(tituloVisible()).toBe("Acuerda con transparencia");
+    expect(tituloVisible()).toBe("Compensación calculada y transparente");
   });
 
   it("pausa el avance con el puntero encima y lo reanuda al salir", () => {
@@ -213,11 +250,11 @@ describe("Carrusel", () => {
 
     fireEvent.mouseOver(region);
     avanzar(INTERVALO_CARRUSEL);
-    expect(tituloVisible()).toBe("Publica lo que sabes");
+    expect(tituloVisible()).toBe("Intercambia lo que sabes");
 
     fireEvent.mouseOut(region, { relatedTarget: document.body });
     avanzar(INTERVALO_CARRUSEL);
-    expect(tituloVisible()).toBe("Encuentra compatibilidad");
+    expect(tituloVisible()).toBe("Encuentra coincidencias");
   });
 
   it("pausa el avance mientras el foco permanece dentro", () => {
@@ -229,21 +266,21 @@ describe("Carrusel", () => {
 
     fireEvent.focusIn(anterior);
     avanzar(INTERVALO_CARRUSEL);
-    expect(tituloVisible()).toBe("Publica lo que sabes");
+    expect(tituloVisible()).toBe("Intercambia lo que sabes");
 
     fireEvent.focusOut(region, { relatedTarget: document.body });
     avanzar(INTERVALO_CARRUSEL);
-    expect(tituloVisible()).toBe("Encuentra compatibilidad");
+    expect(tituloVisible()).toBe("Encuentra coincidencias");
   });
 
   it("no vuelve a avanzar solo después de una interacción manual", () => {
     renderizar(<Carrusel />);
 
     fireEvent.click(screen.getByRole("button", { name: "Diapositiva siguiente" }));
-    expect(tituloVisible()).toBe("Encuentra compatibilidad");
+    expect(tituloVisible()).toBe("Encuentra coincidencias");
 
     avanzar(INTERVALO_CARRUSEL * 3);
-    expect(tituloVisible()).toBe("Encuentra compatibilidad");
+    expect(tituloVisible()).toBe("Encuentra coincidencias");
   });
 
   it("respeta el movimiento reducido sin avance ni transición", () => {
@@ -254,12 +291,11 @@ describe("Carrusel", () => {
     expect(declaracionesBase(visible)).toContain("transition:none");
 
     avanzar(INTERVALO_CARRUSEL * 3);
-    expect(tituloVisible()).toBe("Publica lo que sabes");
+    expect(tituloVisible()).toBe("Intercambia lo que sabes");
 
-    // Las cuatro diapositivas siguen siendo alcanzables con los indicadores.
     fireEvent.click(
       screen.getByRole("button", { name: /^Ir a la diapositiva 4: / }),
     );
-    expect(tituloVisible()).toBe("Construye reputación");
+    expect(tituloVisible()).toBe("Construye confianza");
   });
 });

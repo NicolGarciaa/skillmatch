@@ -44,7 +44,7 @@ const BENEFICIOS: Beneficio[] = [
   },
   {
     Icono: SearchIcon,
-    titulo: "Encuentra compatibilidad",
+    titulo: "Encuentra coincidencias",
     texto:
       "El motor compara categorías, palabras, valores y coincidencias mutuas para ordenar las mejores opciones.",
   },
@@ -79,12 +79,6 @@ const METRICAS = [
   { valor: 21, etiqueta: "rutas de la API" },
 ];
 
-/**
- * Ilustración decorativa del hero: dos fichas que intercambian una habilidad.
- *
- * Todo el trazo usa `currentColor` y opacidades, así que hereda el color del
- * hero sin declarar ningún valor literal.
- */
 function IlustracionHero() {
   return (
     <Box

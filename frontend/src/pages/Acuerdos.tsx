@@ -1,3 +1,4 @@
+﻿import HourglassEmptyOutlinedIcon from "@mui/icons-material/HourglassEmptyOutlined";
 import {
   Box,
   Button,
@@ -26,6 +27,14 @@ interface EstadoNavegacion {
   mensaje?: string;
 }
 
+/** Formatea montos incrustados en la frase de compensación (p.ej. "$10000" o "$ 10000"). */
+function formatearCompensacion(texto: string): string {
+  return texto.replace(/\$\s?(\d[\d.]*)/g, (_m, num: string) => {
+    const limpio = Number(num.replace(/\./g, ""));
+    return Number.isFinite(limpio) ? formatearValor(limpio) : `$ ${num}`;
+  });
+}
+
 function TarjetaAcuerdo({
   acuerdo,
   respondiendo,
@@ -37,11 +46,16 @@ function TarjetaAcuerdo({
 }) {
   const puedeResponder = !acuerdo.soyProponente && acuerdo.estado === "propuesto";
   const idTitulo = `acuerdo-${acuerdo.id}-titulo`;
+  const resultado = formatearCompensacion(acuerdo.resultado ?? "");
 
   return (
-    <Card component="article" aria-labelledby={idTitulo}>
-      <CardContent>
-        <Stack spacing={1.5}>
+    <Card
+      component="article"
+      aria-labelledby={idTitulo}
+      sx={{ height: "100%" }}
+    >
+      <CardContent sx={{ height: "100%" }}>
+        <Stack spacing={1.5} sx={{ height: "100%" }}>
           <Stack
             direction="row"
             spacing={1}
@@ -52,8 +66,8 @@ function TarjetaAcuerdo({
             <Typography
               id={idTitulo}
               component="h2"
-              variant="h2"
-              sx={{ overflowWrap: "anywhere" }}
+              variant="h3"
+              sx={{ overflowWrap: "anywhere", flex: "1 1 auto" }}
             >
               {acuerdo.soyProponente
                 ? `Propuesta enviada a ${acuerdo.otroNombre}`
@@ -65,7 +79,7 @@ function TarjetaAcuerdo({
           <Box
             sx={{
               display: "grid",
-              gap: 2,
+              gap: 1,
               gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
             }}
           >
@@ -80,51 +94,49 @@ function TarjetaAcuerdo({
           </Box>
 
           <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
-            {acuerdo.resultado}
+            {resultado}
           </Typography>
 
-          {acuerdo.estado === "aceptado" ? (
-            acuerdo.yaCalifique ? (
-              <Chip
-                size="small"
-                color="success"
-                label="Ya calificaste este intercambio"
-                sx={{ alignSelf: "flex-start" }}
-              />
-            ) : (
-              <div>
+          <Box sx={{ mt: "auto" }}>
+            {acuerdo.estado === "aceptado" ? (
+              acuerdo.yaCalifique ? (
+                <Chip
+                  size="small"
+                  color="success"
+                  label="Ya calificaste este intercambio"
+                />
+              ) : (
                 <Button
                   component={RouterLink}
                   to={`/calificar/${acuerdo.id}`}
                   variant="contained"
-                  sx={{ maxWidth: "100%", textAlign: "center" }}
                 >
                   Calificar a {acuerdo.otroNombre}
                 </Button>
-              </div>
-            )
-          ) : null}
+              )
+            ) : null}
 
-          {puedeResponder ? (
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button
-                variant="contained"
-                color="success"
-                disabled={respondiendo}
-                onClick={() => onResponder(acuerdo, "aceptado")}
-              >
-                Aceptar
-              </Button>
-              <Button
-                variant="outlined"
-                color="error"
-                disabled={respondiendo}
-                onClick={() => onResponder(acuerdo, "rechazado")}
-              >
-                Rechazar
-              </Button>
-            </Stack>
-          ) : null}
+            {puedeResponder ? (
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                <Button
+                  variant="contained"
+                  color="success"
+                  disabled={respondiendo}
+                  onClick={() => onResponder(acuerdo, "aceptado")}
+                >
+                  Aceptar
+                </Button>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  disabled={respondiendo}
+                  onClick={() => onResponder(acuerdo, "rechazado")}
+                >
+                  Rechazar
+                </Button>
+              </Stack>
+            ) : null}
+          </Box>
         </Stack>
       </CardContent>
     </Card>
@@ -230,26 +242,35 @@ export function Acuerdos() {
           datos.agreements.length === 0 ? (
             <Card component="section" aria-labelledby="sin-acuerdos">
               <CardContent>
-                <Typography
-                  id="sin-acuerdos"
-                  component="h2"
-                  variant="h2"
-                  gutterBottom
+                <Stack
+                  spacing={1}
+                  alignItems="center"
+                  textAlign="center"
+                  sx={{ py: 2 }}
                 >
-                  Aún no tienes acuerdos
-                </Typography>
-                <Stack spacing={2} alignItems="flex-start">
-                  <Typography color="text.secondary">
-                    Aún no tienes acuerdos. Busca una propuesta en Coincidencias.
+                  <HourglassEmptyOutlinedIcon
+                    aria-hidden="true"
+                    color="action"
+                    sx={{ fontSize: 40 }}
+                  />
+                  <Typography id="sin-acuerdos" component="h2" variant="h3">
+                    Aún no tienes acuerdos
                   </Typography>
-                  <Button component={RouterLink} to="/matches" variant="contained">
-                    Ver coincidencias
-                  </Button>
+                  <Typography color="text.secondary">
+                    Cuando envíes o recibas una propuesta, aparecerá aquí.
+                  </Typography>
                 </Stack>
               </CardContent>
             </Card>
           ) : (
-            <Stack spacing={2}>
+            <Box
+              sx={{
+                display: "grid",
+                gap: 3,
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+                alignItems: "stretch",
+              }}
+            >
               {datos.agreements.map((acuerdo) => (
                 <TarjetaAcuerdo
                   key={acuerdo.id}
@@ -258,7 +279,7 @@ export function Acuerdos() {
                   onResponder={responder}
                 />
               ))}
-            </Stack>
+            </Box>
           )
         }
       </EstadoAsync>

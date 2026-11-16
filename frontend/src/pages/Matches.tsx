@@ -372,7 +372,7 @@ export function Matches() {
                   </CardContent>
                 </Card>
 
-                <Typography component="p" color="text.secondary">
+                <Typography component="p" color="text.secondary" sx={{ mt: 2 }}>
                   {coincidencias.length}{" "}
                   {coincidencias.length === 1
                     ? "coincidencia encontrada"
@@ -419,12 +419,13 @@ export function Matches() {
                   <Box
                     sx={{
                       display: "grid",
-                      gap: 2,
+                      gap: 3,
                       gridTemplateColumns: {
                         xs: "1fr",
                         sm: "1fr 1fr",
                         lg: "repeat(3, 1fr)",
                       },
+                      alignItems: "stretch",
                     }}
                   >
                     {coincidencias.map((match) => (

@@ -221,11 +221,15 @@ describe("Certificacion", () => {
 
     renderizar(<Certificacion />);
 
-    const pendiente = await screen.findByRole("article");
+    const articulos = await screen.findAllByRole("article");
+    const pendiente = articulos.find((a) => a.textContent?.includes(evidencia));
+    expect(pendiente).toBeTruthy();
     expect(pendiente).toHaveTextContent(`Evidencia: ${evidencia}`);
 
-    const resuelta = screen.getByRole("listitem");
-    expect(resuelta).toHaveTextContent(`Observación: ${observacion.trim()}`);
+    const resuelta = articulos.find((a) =>
+      a.textContent?.includes(`Observación: ${observacion.trim()}`),
+    );
+    expect(resuelta).toBeTruthy();
   });
 
   it("enfoca la evidencia inválida, asocia el error y conserva el texto", async () => {

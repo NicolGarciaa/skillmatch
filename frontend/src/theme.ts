@@ -1,4 +1,5 @@
-import { createTheme } from "@mui/material/styles";
+import { alpha, createTheme } from "@mui/material/styles";
+import type { Theme } from "@mui/material/styles";
 
 /**
  * Paleta de la identidad visual.
@@ -31,15 +32,38 @@ const DEGRADADO = `linear-gradient(135deg, ${PALETA.primary} 0%, ${PALETA.acento
 /** Radio de las tarjetas; botones y campos usan `shape.borderRadius` (12). */
 const RADIO_TARJETA = 16;
 
+/** Ancho máximo del contenido principal del espacio de trabajo. */
+export const ANCHO_CONTENIDO = 1200;
+
 declare module "@mui/material/styles" {
   interface Theme {
     paletaMarca: {
+      primary: string;
+      primaryOscuro: string;
+      acento: string;
+      fondo: string;
+      superficie: string;
+      texto: string;
+      textoSuave: string;
+      divisor: string;
+      advertencia: string;
+      error: string;
       /** Degradado reutilizable del hero y del panel de acceso. */
       degradado: string;
     };
   }
   interface ThemeOptions {
     paletaMarca?: {
+      primary?: string;
+      primaryOscuro?: string;
+      acento?: string;
+      fondo?: string;
+      superficie?: string;
+      texto?: string;
+      textoSuave?: string;
+      divisor?: string;
+      advertencia?: string;
+      error?: string;
       degradado?: string;
     };
   }
@@ -77,17 +101,28 @@ const base = createTheme({
     h3: { fontSize: "1.25rem", fontWeight: 600 },
     button: { textTransform: "none", fontWeight: 600 },
   },
-  paletaMarca: { degradado: DEGRADADO },
+  paletaMarca: {
+    primary: PALETA.primary,
+    primaryOscuro: PALETA.primaryOscuro,
+    acento: PALETA.acento,
+    fondo: PALETA.fondo,
+    superficie: PALETA.superficie,
+    texto: PALETA.texto,
+    textoSuave: PALETA.textoSuave,
+    divisor: PALETA.divisor,
+    advertencia: PALETA.advertencia,
+    error: PALETA.error,
+    degradado: DEGRADADO,
+  },
 });
 
 export const tema = createTheme(base, {
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        body: { backgroundColor: PALETA.fondo },
         html: { scrollPaddingTop: "88px" },
         "h1, h2, h3, h4, h5, h6": { scrollMarginTop: "88px" },
-        // La barra pasa a superficie clara: el contorno toma el primario del
-        // tema para seguir siendo visible sobre blanco y sobre el degradado.
         "*:focus-visible": {
           outline: `3px solid ${base.palette.primary.main}`,
           outlineOffset: 3,
@@ -102,21 +137,35 @@ export const tema = createTheme(base, {
         },
       },
     },
+    MuiAppBar: {
+      styleOverrides: {
+        root: ({ theme }: { theme: Theme }) => ({
+          backgroundColor: theme.palette.primary.main,
+          color: theme.palette.primary.contrastText,
+        }),
+      },
+    },
+    MuiContainer: {
+      defaultProps: { maxWidth: false },
+    },
     MuiCard: {
-      // La sombra suave viene de la elevación 1 del tema; aquí solo se ajusta
-      // el radio de tarjeta, sin imponer altura global.
       defaultProps: { elevation: 1 },
       styleOverrides: {
         root: { borderRadius: RADIO_TARJETA },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          paddingInline: "1.1rem",
+        },
       },
     },
     MuiButtonBase: {
       defaultProps: { disableRipple: false },
       styleOverrides: {
         root: {
-          // Doble anillo derivado del tema: contorno interior sobre la
-          // superficie y halo en el primario, visibles también sobre botones
-          // rellenos del propio color primario.
           "&:focus-visible": {
             outline: `2px solid ${base.palette.background.paper}`,
             outlineOffset: 2,
@@ -134,3 +183,25 @@ export const tema = createTheme(base, {
     },
   },
 });
+
+/**
+ * Estilos reutilizables para enlaces de navegación sobre fondo primario.
+ */
+export const estilosNavSobrePrimario = {
+  base: (activo: boolean) => ({
+    color: "primary.contrastText",
+    fontWeight: activo ? 700 : 500,
+    borderBottom: activo ? "3px solid" : "3px solid transparent",
+    borderBottomColor: activo ? "primary.contrastText" : "transparent",
+    borderRadius: 1,
+    px: 1,
+    py: 0.5,
+    "&:hover": {
+      backgroundColor: alpha(PALETA.superficie, 0.12),
+    },
+    "&:focus-visible": {
+      outline: `2px solid ${PALETA.superficie}`,
+      outlineOffset: "2px",
+    },
+  }),
+};

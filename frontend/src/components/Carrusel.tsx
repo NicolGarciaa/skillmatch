@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Card,
-  CardContent,
   IconButton,
   Stack,
   Typography,
@@ -20,10 +19,7 @@ import { RegionAnuncio } from "./RegionAnuncio";
 /** Milisegundos que el carrusel espera antes de pasar a la diapositiva siguiente. */
 export const INTERVALO_CARRUSEL = 6000;
 
-/**
- * Marco común de las ilustraciones: un SVG propio, decorativo y sin colores
- * literales (todo el trazo usa `currentColor` y opacidades).
- */
+/** Marco común de las ilustraciones de respaldo. */
 function Ilustracion({ children }: { children: ReactNode }) {
   return (
     <Box
@@ -31,83 +27,93 @@ function Ilustracion({ children }: { children: ReactNode }) {
       viewBox="0 0 320 240"
       aria-hidden="true"
       focusable="false"
-      sx={{ width: "100%", height: "auto", maxWidth: 320, display: "block" }}
+      sx={{ width: "100%", height: "auto", maxWidth: 320, display: "block", mx: "auto" }}
     >
       {children}
     </Box>
   );
 }
 
-function IlustracionPerfil() {
+function IlustracionIntercambia() {
   return (
     <Ilustracion>
-      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.9">
-        <rect x="56" y="36" width="208" height="168" rx="18" />
+      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.8">
+        <rect x="70" y="70" width="180" height="110" rx="14" />
+        <rect x="110" y="40" width="100" height="50" rx="10" />
+      </g>
+      <g fill="currentColor" opacity="0.12">
+        <rect x="70" y="70" width="180" height="110" rx="14" />
       </g>
       <g fill="currentColor" opacity="0.85">
-        <circle cx="112" cy="92" r="22" />
-        <rect x="148" y="78" width="88" height="10" rx="5" />
-        <rect x="148" y="98" width="58" height="10" rx="5" />
-        <rect x="84" y="142" width="152" height="10" rx="5" opacity="0.6" />
-        <rect x="84" y="164" width="108" height="10" rx="5" opacity="0.6" />
+        <rect x="95" y="100" width="70" height="8" rx="4" />
+        <rect x="95" y="120" width="110" height="8" rx="4" />
+        <rect x="95" y="140" width="80" height="8" rx="4" />
+      </g>
+      <g stroke="currentColor" strokeWidth="6" strokeLinecap="round" opacity="0.9">
+        <path d="M60 200 L260 200" />
+        <path d="M260 200 l-18 -10" />
+        <path d="M260 200 l-18 10" />
       </g>
     </Ilustracion>
   );
 }
 
-function IlustracionCoincidencia() {
+function IlustracionCoincidencias() {
   return (
     <Ilustracion>
-      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.9">
-        <circle cx="92" cy="120" r="46" />
-        <circle cx="228" cy="120" r="46" />
-        <path d="M138 120 L182 120" strokeDasharray="10 10" />
+      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.8">
+        <circle cx="120" cy="110" r="52" />
+        <circle cx="200" cy="110" r="52" />
       </g>
-      <g fill="currentColor" opacity="0.8">
-        <circle cx="92" cy="120" r="16" />
-        <circle cx="228" cy="120" r="16" />
+      <g fill="currentColor" opacity="0.15">
+        <path d="M160 64 A52 52 0 0 1 160 156 A52 52 0 0 1 160 64 Z" />
       </g>
-    </Ilustracion>
-  );
-}
-
-function IlustracionAcuerdo() {
-  return (
-    <Ilustracion>
       <g fill="currentColor" opacity="0.85">
-        <rect x="66" y="86" width="44" height="114" rx="10" />
-        <rect x="210" y="140" width="44" height="60" rx="10" opacity="0.7" />
-      </g>
-      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.9">
-        <path d="M124 108 L196 108" />
-        <path d="M196 108 l-14 -8" />
-        <path d="M196 108 l-14 8" />
-        <path d="M196 156 L124 156" />
-        <path d="M124 156 l14 -8" />
-        <path d="M124 156 l14 8" />
+        <circle cx="120" cy="105" r="10" />
+        <circle cx="200" cy="105" r="10" />
+        <rect x="100" y="135" width="40" height="8" rx="4" />
+        <rect x="180" y="135" width="40" height="8" rx="4" />
       </g>
     </Ilustracion>
   );
 }
 
-function IlustracionReputacion() {
+function IlustracionCompensacion() {
   return (
     <Ilustracion>
-      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.9">
-        <path d="M160 32 L250 66 V128 C250 176 208 202 160 214 C112 202 70 176 70 128 V66 Z" />
+      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.8">
+        <rect x="90" y="40" width="140" height="170" rx="16" />
       </g>
-      <g fill="currentColor" opacity="0.16">
-        <path d="M160 32 L250 66 V128 C250 176 208 202 160 214 C112 202 70 176 70 128 V66 Z" />
+      <g fill="currentColor" opacity="0.12">
+        <rect x="90" y="40" width="140" height="170" rx="16" />
       </g>
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="10"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity="0.95"
-      >
-        <path d="M118 126 L148 156 L204 98" />
+      <g fill="currentColor" opacity="0.85">
+        <rect x="115" y="70" width="90" height="18" rx="6" />
+        <rect x="115" y="105" width="35" height="20" rx="6" opacity="0.6" />
+        <rect x="155" y="105" width="35" height="20" rx="6" opacity="0.6" />
+        <rect x="115" y="132" width="35" height="20" rx="6" opacity="0.6" />
+        <rect x="155" y="132" width="35" height="20" rx="6" opacity="0.6" />
+        <rect x="115" y="165" width="75" height="10" rx="5" />
+      </g>
+      <g stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.9">
+        <path d="M50 150 h30" />
+        <path d="M240 150 h30" />
+      </g>
+    </Ilustracion>
+  );
+}
+
+function IlustracionConfianza() {
+  return (
+    <Ilustracion>
+      <g fill="none" stroke="currentColor" strokeWidth="4" opacity="0.8">
+        <path d="M160 40 L240 70 V120 C240 165 205 195 160 210 C115 195 80 165 80 120 V70 Z" />
+      </g>
+      <g fill="currentColor" opacity="0.12">
+        <path d="M160 40 L240 70 V120 C240 165 205 195 160 210 C115 195 80 165 80 120 V70 Z" />
+      </g>
+      <g stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.9">
+        <path d="M120 125 l28 28 52 -60" />
       </g>
     </Ilustracion>
   );
@@ -116,217 +122,261 @@ function IlustracionReputacion() {
 interface Diapositiva {
   titulo: string;
   texto: string;
-  accion: { etiqueta: string; ruta: string };
-  Ilustracion: () => ReactNode;
+  cta: string;
+  href: string;
+  imagen: string;
+  alt: string;
+  Respaldo: () => ReactNode;
 }
 
 const DIAPOSITIVAS: Diapositiva[] = [
   {
-    titulo: "Publica lo que sabes",
+    titulo: "Intercambia lo que sabes",
     texto:
-      "Registra tus habilidades con una categoría y un valor de referencia para que el motor pueda compararlas.",
-    accion: { etiqueta: "Completar mi perfil", ruta: "/perfil" },
-    Ilustracion: IlustracionPerfil,
+      "Publica tus habilidades y encuentra personas interesadas en aprender contigo o en compartir lo que saben.",
+    cta: "Ir a mi perfil",
+    href: "/perfil",
+    imagen: "/img/carrusel/slide-1.webp",
+    alt: "Persona trabajando en su computador portátil",
+    Respaldo: IlustracionIntercambia,
   },
   {
-    titulo: "Encuentra compatibilidad",
+    titulo: "Encuentra coincidencias",
     texto:
-      "El motor ordena a las personas cuya oferta y búsqueda encajan con la tuya, con el puntaje a la vista.",
-    accion: { etiqueta: "Ver coincidencias", ruta: "/matches" },
-    Ilustracion: IlustracionCoincidencia,
+      "Descubre oportunidades de intercambio según lo que ofreces y lo que buscas dentro de la comunidad.",
+    cta: "Ver coincidencias",
+    href: "/matches",
+    imagen: "/img/carrusel/slide-2.webp",
+    alt: "Dos personas conversando en una mesa",
+    Respaldo: IlustracionCoincidencias,
   },
   {
-    titulo: "Acuerda con transparencia",
+    titulo: "Compensación calculada y transparente",
     texto:
-      "El sistema calcula la diferencia de valor entre lo que das y lo que recibes antes de enviar la propuesta.",
-    accion: { etiqueta: "Revisar mis acuerdos", ruta: "/acuerdos" },
-    Ilustracion: IlustracionAcuerdo,
+      "Compara el valor de cada habilidad y acuerda una compensación clara cuando el intercambio no es equivalente.",
+    cta: "Revisar acuerdos",
+    href: "/acuerdos",
+    imagen: "/img/carrusel/slide-3.webp",
+    alt: "Calculadora y cuaderno sobre un escritorio",
+    Respaldo: IlustracionCompensacion,
   },
   {
-    titulo: "Construye reputación",
+    titulo: "Construye confianza",
     texto:
-      "Solicita certificaciones, recibe calificaciones y muestra tu historial dentro de la comunidad.",
-    accion: { etiqueta: "Solicitar certificación", ruta: "/certificacion" },
-    Ilustracion: IlustracionReputacion,
+      "Fortalece tu reputación con certificaciones y calificaciones que respalden tu experiencia.",
+    cta: "Ver certificación",
+    href: "/certificacion",
+    imagen: "/img/carrusel/slide-4.webp",
+    alt: "Apretón de manos con entrega de un certificado",
+    Respaldo: IlustracionConfianza,
   },
 ];
 
+function ImagenDiapositiva({
+  src,
+  alt,
+  eager,
+  Respaldo,
+}: {
+  src: string;
+  alt: string;
+  eager: boolean;
+  Respaldo: () => ReactNode;
+}) {
+  const [fallo, setFallo] = useState(false);
+
+  return (
+    <Box
+      sx={{
+        width: "100%",
+        aspectRatio: "3 / 2",
+        borderRadius: "16px",
+        overflow: "hidden",
+        bgcolor: "action.hover",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {fallo ? (
+        <Box sx={{ width: "100%", p: 2, color: "primary.main" }}>
+          <Respaldo />
+        </Box>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          width={600}
+          height={400}
+          loading={eager ? "eager" : "lazy"}
+          onError={() => setFallo(true)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+            display: "block",
+          }}
+        />
+      )}
+    </Box>
+  );
+}
+
 export function Carrusel() {
-  const movimientoReducido = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const [activo, setActivo] = useState(0);
+  const [indice, setIndice] = useState(0);
+  const [interaccionManual, setInteraccionManual] = useState(false);
   const [pausado, setPausado] = useState(false);
-  const [detenido, setDetenido] = useState(false);
   const [anuncio, setAnuncio] = useState("");
-  const activoRef = useRef(0);
+  const reduceMovimiento = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const temporizador = useRef<number | null>(null);
+
+  const total = DIAPOSITIVAS.length;
+  const irA = useCallback(
+    (nuevo: number, manual = true) => {
+      setIndice((nuevo + total) % total);
+      if (manual) setInteraccionManual(true);
+    },
+    [total],
+  );
 
   useEffect(() => {
-    activoRef.current = activo;
-  }, [activo]);
+    const actual = DIAPOSITIVAS[indice];
+    setAnuncio(`Diapositiva ${indice + 1} de ${total}: ${actual.titulo}`);
+  }, [indice, total]);
 
-  /** Mueve el carrusel y anuncia la nueva posición a las tecnologías de asistencia. */
-  const irA = useCallback((indice: number) => {
-    const total = DIAPOSITIVAS.length;
-    const siguiente = ((indice % total) + total) % total;
-    setActivo(siguiente);
-    setAnuncio(
-      `Diapositiva ${siguiente + 1} de ${total}: ${DIAPOSITIVAS[siguiente].titulo}`,
-    );
-  }, []);
-
-  // El avance automático se detiene con el puntero encima, con el foco dentro,
-  // con movimiento reducido y de forma definitiva tras una interacción manual.
   useEffect(() => {
-    if (movimientoReducido || detenido || pausado) return undefined;
-    const identificador = window.setInterval(() => {
-      irA(activoRef.current + 1);
+    if (reduceMovimiento || interaccionManual || pausado) return;
+    temporizador.current = window.setInterval(() => {
+      setIndice((i) => (i + 1) % total);
     }, INTERVALO_CARRUSEL);
-    return () => window.clearInterval(identificador);
-  }, [detenido, irA, movimientoReducido, pausado]);
+    return () => {
+      if (temporizador.current) window.clearInterval(temporizador.current);
+    };
+  }, [reduceMovimiento, interaccionManual, pausado, total]);
 
-  const detener = useCallback(() => setDetenido(true), []);
-
-  const alEnfocar = () => setPausado(true);
-
-  const alDesenfocar = (evento: FocusEvent<HTMLElement>) => {
-    // Solo se reanuda cuando el foco sale del carrusel por completo.
+  function alEntrarFoco(evento: FocusEvent<HTMLElement>) {
+    if (evento.currentTarget.contains(evento.target)) setPausado(true);
+  }
+  function alSalirFoco(evento: FocusEvent<HTMLElement>) {
     if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) {
       setPausado(false);
     }
-  };
+  }
 
   return (
     <Box
       component="section"
       role="region"
+      aria-label="Novedades"
       aria-roledescription="carrusel"
-      aria-labelledby="carrusel-titulo"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
-      onFocus={alEnfocar}
-      onBlur={alDesenfocar}
+      onFocus={alEntrarFoco}
+      onBlur={alSalirFoco}
     >
-      <Typography id="carrusel-titulo" component="h2" variant="h2" gutterBottom>
+      <Typography component="h2" variant="h2" gutterBottom>
         Novedades
       </Typography>
 
-      <RegionAnuncio mensaje={anuncio} />
-
-      <Card sx={{ overflow: "hidden" }}>
-        <Box sx={{ display: "grid", minHeight: ALTO_CARRUSEL }}>
-          {DIAPOSITIVAS.map((diapositiva, indice) => {
-            const visible = indice === activo;
-            const { Ilustracion: Figura } = diapositiva;
+      <Card sx={{ position: "relative", overflow: "hidden" }}>
+        <Box sx={{ position: "relative", minHeight: ALTO_CARRUSEL }}>
+          {DIAPOSITIVAS.map((d, i) => {
+            const visible = i === indice;
             return (
               <Box
-                key={diapositiva.titulo}
+                key={d.titulo}
                 role="group"
                 aria-roledescription="diapositiva"
-                aria-label={`${indice + 1} de ${DIAPOSITIVAS.length}`}
-                aria-hidden={visible ? undefined : true}
+                aria-label={`${i + 1} de ${total}`}
+                aria-hidden={visible ? undefined : "true"}
                 sx={{
-                  gridArea: "1 / 1",
+                  position: visible ? "relative" : "absolute",
+                  inset: 0,
                   visibility: visible ? "visible" : "hidden",
                   opacity: visible ? 1 : 0,
-                  transition: movimientoReducido ? "none" : "opacity 400ms ease",
+                  transition: reduceMovimiento ? "none" : "opacity 400ms ease",
+                  p: { xs: 3, md: 4 },
                 }}
               >
-                <CardContent
+                <Box
                   sx={{
                     display: "grid",
-                    gap: { xs: 3, md: 4 },
+                    gap: 3,
                     alignItems: "center",
-                    gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-                    p: { xs: 3, md: 4 },
+                    gridTemplateColumns: { xs: "1fr", md: "55fr 45fr" },
                   }}
                 >
-                  <Box>
-                    <Typography component="h3" variant="h3" gutterBottom>
-                      {diapositiva.titulo}
+                  <Stack spacing={2}>
+                    <Typography component="h3" variant="h3">
+                      {d.titulo}
                     </Typography>
-                    <Typography color="text.secondary">
-                      {diapositiva.texto}
-                    </Typography>
-                    <Button
-                      component={RouterLink}
-                      to={diapositiva.accion.ruta}
-                      variant="contained"
-                      sx={{ mt: 3 }}
-                    >
-                      {diapositiva.accion.etiqueta}
-                    </Button>
+                    <Typography color="text.secondary">{d.texto}</Typography>
+                    <Box>
+                      <Button component={RouterLink} to={d.href} variant="contained">
+                        {d.cta}
+                      </Button>
+                    </Box>
+                  </Stack>
+                  <Box sx={{ order: { xs: -1, md: 0 } }}>
+                    <ImagenDiapositiva
+                      src={d.imagen}
+                      alt={d.alt}
+                      eager={i === 0}
+                      Respaldo={d.Respaldo}
+                    />
                   </Box>
-                  <Box
-                    sx={{
-                      color: "primary.main",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Figura />
-                  </Box>
-                </CardContent>
+                </Box>
               </Box>
             );
           })}
         </Box>
 
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent={{ xs: "center", md: "space-between" }}
-          spacing={{ xs: 0.5, md: 2 }}
-          useFlexGap
-          flexWrap="wrap"
-          sx={{ px: { xs: 1, md: 3 }, pb: 2 }}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: { xs: "center", md: "space-between" },
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: { xs: 0.5, md: 2 },
+            px: { xs: 1, md: 3 },
+            pb: 2,
+          }}
         >
-          <IconButton
-            aria-label="Diapositiva anterior"
-            color="primary"
-            onClick={() => {
-              detener();
-              irA(activo - 1);
-            }}
-          >
-            <ChevronLeftIcon />
+          <IconButton aria-label="Diapositiva anterior" onClick={() => irA(indice - 1)}>
+            <ChevronLeftIcon aria-hidden="true" />
           </IconButton>
 
-          <Stack direction="row" spacing={{ xs: 0, md: 1 }}>
-            {DIAPOSITIVAS.map((diapositiva, indice) => (
+          <Stack direction="row" spacing={0.5} component="span">
+            {DIAPOSITIVAS.map((d, i) => (
               <IconButton
-                key={diapositiva.titulo}
-                aria-label={`Ir a la diapositiva ${indice + 1}: ${diapositiva.titulo}`}
-                aria-current={indice === activo ? "true" : undefined}
-                onClick={() => {
-                  detener();
-                  irA(indice);
+                key={d.titulo}
+                aria-label={`Ir a la diapositiva ${i + 1}: ${d.titulo}`}
+                aria-current={i === indice ? "true" : undefined}
+                onClick={() => irA(i)}
+                size="small"
+                sx={{
+                  width: 12,
+                  height: 12,
+                  p: 0,
+                  m: 0.5,
+                  borderRadius: "50%",
+                  bgcolor: i === indice ? "primary.main" : "action.disabled",
+                  "&:hover": { bgcolor: i === indice ? "primary.dark" : "action.active" },
                 }}
               >
-                <Box
-                  component="span"
-                  sx={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: "50%",
-                    bgcolor:
-                      indice === activo ? "primary.main" : "text.secondary",
-                  }}
-                />
+                <span />
               </IconButton>
             ))}
           </Stack>
 
-          <IconButton
-            aria-label="Diapositiva siguiente"
-            color="primary"
-            onClick={() => {
-              detener();
-              irA(activo + 1);
-            }}
-          >
-            <ChevronRightIcon />
+          <IconButton aria-label="Diapositiva siguiente" onClick={() => irA(indice + 1)}>
+            <ChevronRightIcon aria-hidden="true" />
           </IconButton>
-        </Stack>
+        </Box>
       </Card>
+
+      <RegionAnuncio mensaje={anuncio} />
     </Box>
   );
 }

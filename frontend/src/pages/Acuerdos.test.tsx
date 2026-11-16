@@ -48,12 +48,7 @@ describe("Acuerdos", () => {
     vi.mocked(obtenerAcuerdos)
       .mockResolvedValueOnce({ agreements: [PROPUESTA_RECIBIDA] })
       .mockResolvedValueOnce({
-        agreements: [
-          {
-            ...PROPUESTA_RECIBIDA,
-            estado: "aceptado",
-          },
-        ],
+        agreements: [{ ...PROPUESTA_RECIBIDA, estado: "aceptado" }],
       });
     vi.mocked(responderAcuerdo).mockResolvedValue({
       message: "Propuesta aceptada.",
@@ -79,9 +74,19 @@ describe("Acuerdos", () => {
     expect(screen.getByText(/Tú das:/).closest("p")).toHaveTextContent(
       "Clases de Python",
     );
+    expect(screen.getByText(/Tú das:/).closest("p")).toHaveTextContent(
+      "$ 50.000",
+    );
     expect(screen.getByText(/Tú recibes:/).closest("p")).toHaveTextContent(
       "Logo y branding",
     );
+    expect(screen.getByText(/Tú recibes:/).closest("p")).toHaveTextContent(
+      "$ 40.000",
+    );
+    // compensación formateada en es-CO
+    expect(
+      screen.getByText(/La otra persona te compensa con/),
+    ).toHaveTextContent("$ 10.000");
 
     await usuario.click(screen.getByRole("button", { name: "Aceptar" }));
 
@@ -225,7 +230,7 @@ describe("Acuerdos", () => {
     expect(tarjeta).toHaveAttribute("aria-labelledby", titulo.id);
   });
 
-  it("explica la lista vacía de acuerdos con su acción siguiente, sin parecer un error", async () => {
+  it("muestra un estado vacío con ícono y texto breve, sin parecer un error", async () => {
     vi.mocked(obtenerAcuerdos).mockResolvedValue({ agreements: [] });
 
     renderizar(<Acuerdos />);
@@ -234,9 +239,10 @@ describe("Acuerdos", () => {
       name: "Aún no tienes acuerdos",
     });
     expect(vacio).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).toBeNull();
     expect(
-      screen.getByRole("link", { name: "Ver coincidencias" }),
-    ).toHaveAttribute("href", "/matches");
+      screen.getByText("Cuando envíes o recibas una propuesta, aparecerá aquí."),
+    ).toBeInTheDocument();
+    expect(vacio.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

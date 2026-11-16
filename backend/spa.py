@@ -4,11 +4,15 @@ La API responde bajo ``/api/v1`` y conserva sus propios 404/405 JSON. Las rutas
 humanas que no son archivos del build reciben ``index.html`` para que React
 Router atienda la recarga directa.
 """
+import mimetypes
 from pathlib import Path
 
 from flask import current_app, request, send_from_directory
 
 from backend.security import es_api, respuesta_error
+
+# Garantiza el tipo correcto aunque el registro del sistema no lo conozca.
+mimetypes.add_type("image/webp", ".webp")
 
 
 def _directorio_dist():
@@ -29,6 +33,25 @@ def _respuesta_indice():
     )
     respuesta.headers["Cache-Control"] = "no-cache"
     return respuesta
+
+
+def _archivo_dist_existente(ruta_solicitada):
+    """Devuelve la ruta relativa dentro de dist si apunta a un archivo real."""
+    if not ruta_solicitada or ruta_solicitada.startswith("/"):
+        relativa = (ruta_solicitada or "").lstrip("/")
+    else:
+        relativa = ruta_solicitada
+    if not relativa:
+        return None
+    base = _directorio_dist().resolve()
+    candidato = (base / relativa).resolve()
+    try:
+        candidato.relative_to(base)
+    except ValueError:
+        return None
+    if candidato.is_file():
+        return candidato.relative_to(base).as_posix()
+    return None
 
 
 def registrar_spa(app):
@@ -52,10 +75,24 @@ def registrar_spa(app):
             return respuesta_error(
                 "La ruta solicitada no existe.", 404, "no_encontrada"
             )
-        if (
-            request.method not in {"GET", "HEAD"}
-            or request.path.startswith("/assets/")
-            or Path(request.path).suffix
-        ):
+
+        if request.method not in {"GET", "HEAD"}:
             return "La página solicitada no existe.", 404
+
+        archivo = _archivo_dist_existente(request.path)
+        if archivo:
+            # Archivos existentes del build (p. ej. img/, favicon) se sirven tal cual.
+            # Los de assets/ conservan caché inmutable si llegan por aquí.
+            respuesta = send_from_directory(
+                _directorio_dist(), archivo, conditional=True
+            )
+            if archivo.startswith("assets/"):
+                respuesta.headers["Cache-Control"] = (
+                    "public, max-age=31536000, immutable"
+                )
+            return respuesta
+
+        if request.path.startswith("/assets/") or Path(request.path).suffix:
+            return "La página solicitada no existe.", 404
+
         return _respuesta_indice()

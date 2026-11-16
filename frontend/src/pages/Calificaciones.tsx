@@ -1,8 +1,8 @@
 import {
+  Box,
   Button,
   Card,
   CardContent,
-  Divider,
   Link,
   List,
   ListItem,
@@ -35,8 +35,8 @@ function ListaCalificaciones({
   const idTitulo = `lista-${titulo.replace(/\s/g, "-")}`;
 
   return (
-    <Card component="section" aria-labelledby={idTitulo}>
-      <CardContent>
+    <Card component="section" aria-labelledby={idTitulo} sx={{ height: "100%" }}>
+      <CardContent sx={{ height: "100%" }}>
         <Typography id={idTitulo} component="h2" variant="h2" gutterBottom>
           {titulo}
         </Typography>
@@ -167,7 +167,6 @@ export function Calificaciones() {
                     {datos.pendientes.map((pendiente) => (
                       <ListItem
                         key={pendiente.acuerdoId}
-                        divider
                         secondaryAction={
                           <Button
                             component={RouterLink}
@@ -188,8 +187,7 @@ export function Calificaciones() {
                     ))}
                   </List>
                 )}
-                <Divider sx={{ my: 2 }} />
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
                   Los intercambios aparecen aquí cuando un acuerdo es aceptado.{" "}
                   <Link component={RouterLink} to="/acuerdos">
                     Revisar mis acuerdos
@@ -199,23 +197,32 @@ export function Calificaciones() {
               </CardContent>
             </Card>
 
-            <ListaCalificaciones
-              titulo="Calificaciones que recibiste"
-              calificaciones={datos.recibidas}
-              vacio="Aún no has recibido calificaciones."
-              nombreDe={(calificacion) =>
-                `De ${calificacion.deNombre ?? "otra persona"}`
-              }
-            />
+            <Box
+              sx={{
+                display: "grid",
+                gap: 3,
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+                alignItems: "stretch",
+              }}
+            >
+              <ListaCalificaciones
+                titulo="Calificaciones que recibiste"
+                calificaciones={datos.recibidas}
+                vacio="Aún no has recibido calificaciones."
+                nombreDe={(calificacion) =>
+                  `De ${calificacion.deNombre ?? "otra persona"}`
+                }
+              />
 
-            <ListaCalificaciones
-              titulo="Calificaciones que hiciste"
-              calificaciones={datos.hechas}
-              vacio="Aún no has calificado a nadie."
-              nombreDe={(calificacion) =>
-                `Para ${calificacion.paraNombre ?? "otra persona"}`
-              }
-            />
+              <ListaCalificaciones
+                titulo="Calificaciones que hiciste"
+                calificaciones={datos.hechas}
+                vacio="Aún no has calificado a nadie."
+                nombreDe={(calificacion) =>
+                  `Para ${calificacion.paraNombre ?? "otra persona"}`
+                }
+              />
+            </Box>
           </>
         )}
       </EstadoAsync>
