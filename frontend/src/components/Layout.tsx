@@ -30,6 +30,7 @@ import { ANCHO_CONTENIDO } from "../theme";
 import { tituloDeRuta } from "../titulosRuta";
 import { Cargando } from "./Cargando";
 import { LimiteErrores } from "./ErrorBoundary";
+import { LogoMarca } from "./LogoMarca";
 import { RegionAnuncio } from "./RegionAnuncio";
 
 const NAVEGACION = [
@@ -43,6 +44,7 @@ const NAVEGACION = [
 export function Layout() {
   const theme = useTheme();
   const esMovil = useMediaQuery(theme.breakpoints.down("md"));
+  const esPantallaChica = useMediaQuery(theme.breakpoints.down(600));
   const { usuario, cerrarSesion } = useSesion();
   const navegacion = useNavigate();
   const ubicacion = useLocation();
@@ -135,8 +137,11 @@ export function Layout() {
           <Typography
             component={RouterLink}
             to="/"
+            aria-label="SkillMatch"
             variant="h3"
             sx={{
+              display: "inline-flex",
+              alignItems: "center",
               flexGrow: esMovil ? 1 : 0,
               mr: 2,
               fontWeight: 700,
@@ -151,7 +156,16 @@ export function Layout() {
               },
             }}
           >
-            SkillMatch
+            <LogoMarca
+              src={
+                esPantallaChica
+                  ? "/img/logo/logo-icono-blanco.png"
+                  : "/img/logo/logo-horizontal-blanco.png"
+              }
+              alt="SkillMatch"
+              alto={esPantallaChica ? 36 : 40}
+              cargaInmediata
+            />
           </Typography>
 
           {usuario ? (
@@ -339,9 +353,16 @@ export function Layout() {
         sx={{ py: 3, bgcolor: "primary.main", color: "primary.contrastText" }}
       >
         <Container sx={{ maxWidth: `${ANCHO_CONTENIDO}px` }}>
-          <Typography variant="body2" align="center">
-            SkillMatch · Proyecto Integrador de Área · intercambio de habilidades entre personas.
-          </Typography>
+          <Stack spacing={1} alignItems="center">
+            <LogoMarca
+              src="/img/logo/logo-horizontal-blanco.png"
+              alt=""
+              alto={32}
+            />
+            <Typography variant="body2" align="center">
+              Proyecto Integrador de Área · intercambio de habilidades entre personas.
+            </Typography>
+          </Stack>
         </Container>
       </Box>
     </Box>

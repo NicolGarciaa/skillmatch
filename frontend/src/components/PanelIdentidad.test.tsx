@@ -7,7 +7,7 @@ import { renderizar } from "../test/utilidades";
 import { PanelIdentidad } from "./PanelIdentidad";
 
 describe("PanelIdentidad", () => {
-  it("muestra el degradado de la marca, el nombre y tres beneficios cortos", () => {
+  it("muestra el degradado de la marca, la descripción y tres beneficios cortos, sin repetir el nombre", () => {
     renderizar(<PanelIdentidad />);
 
     const panel = screen.getByTestId("panel-identidad");
@@ -17,7 +17,7 @@ describe("PanelIdentidad", () => {
     expect(estilos.backgroundImage).toContain(tema.palette.secondary.main);
     expect(estilos.color).toBe("rgb(255, 255, 255)");
 
-    expect(panel).toHaveTextContent("SkillMatch");
+    expect(panel).not.toHaveTextContent("SkillMatch");
 
     const beneficios = screen.getAllByRole("listitem");
     expect(beneficios).toHaveLength(3);

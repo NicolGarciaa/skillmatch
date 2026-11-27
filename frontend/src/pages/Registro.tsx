@@ -15,6 +15,7 @@ import { useSesion } from "../auth/SesionContexto";
 import { Aviso } from "../components/Aviso";
 import { Cargando } from "../components/Cargando";
 import { EncabezadoPagina } from "../components/EncabezadoPagina";
+import { LogoMarca } from "../components/LogoMarca";
 import { PanelIdentidad } from "../components/PanelIdentidad";
 import {
   camposDeError,
@@ -98,10 +99,29 @@ export function Registro() {
     >
       <PanelIdentidad />
       <Stack spacing={2} sx={{ maxWidth: 560, width: "100%" }}>
-        <EncabezadoPagina
-          titulo="Registro"
-          descripcion="Crea tu cuenta para publicar habilidades y encontrar intercambios."
-        />
+        <Box>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              width: "100%",
+              maxWidth: { xs: 240, sm: 280 },
+              mx: "auto",
+              mb: 3,
+            }}
+          >
+            <LogoMarca
+              src="/img/logo/logo-completo.png"
+              alt="SkillMatch"
+              anchoMaximo={280}
+              tonoRespaldo="texto"
+            />
+          </Box>
+          <EncabezadoPagina
+            titulo="Registro"
+            descripcion="Crea tu cuenta para publicar habilidades y encontrar intercambios."
+          />
+        </Box>
         <Aviso mensaje={errorGeneral} severidad="error" />
         <Card>
           <CardContent>

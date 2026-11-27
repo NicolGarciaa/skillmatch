@@ -16,9 +16,9 @@ const BENEFICIOS = [
 /**
  * Panel lateral del inicio de sesión y del registro.
  *
- * Reproduce la identidad de la marca con el degradado del tema y el nombre
- * SkillMatch. Solo se muestra desde 900 px (`display: none` por debajo): en
- * pantallas angostas la tarjeta del formulario ocupa toda la fila.
+ * Reproduce la identidad de la marca con el degradado del tema, sin repetir
+ * el nombre como texto. Solo se muestra desde 900 px (`display: none` por
+ * debajo): en pantallas angostas la tarjeta del formulario ocupa toda la fila.
  *
  * Es un contenedor de presentación, sin rol de landmark: su contenido se lee
  * en el orden del documento junto al formulario.
@@ -39,9 +39,6 @@ export function PanelIdentidad() {
         borderRadius: 3,
       })}
     >
-      <Typography component="p" variant="h2">
-        SkillMatch
-      </Typography>
       <Typography sx={{ maxWidth: 420 }}>
         La comunidad donde las habilidades se intercambian por otras habilidades.
       </Typography>
