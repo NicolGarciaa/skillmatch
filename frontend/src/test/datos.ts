@@ -13,6 +13,15 @@ export const CATEGORIAS = [
   "Marketing",
   "Matemáticas",
   "Otro",
+  "Diseño gráfico",
+  "Educación y tutorías",
+  "Fotografía y video",
+  "Redacción y traducción",
+  "Contabilidad y finanzas",
+  "Cocina",
+  "Deporte y bienestar",
+  "Manualidades",
+  "Mantenimiento y reparaciones",
 ];
 
 export const USUARIO_LAURA: Usuario = {

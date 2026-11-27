@@ -13,9 +13,11 @@ import {
   Select,
   Skeleton,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material";
-import { useMemo } from "react";
+import FilterAltOffIcon from "@mui/icons-material/FilterAltOff";
+import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 import { obtenerCoincidencias } from "../api/skillmatch";
@@ -31,11 +33,47 @@ import {
 import { useRecurso } from "../hooks/useRecurso";
 import { formatearValor } from "../utils/formato";
 
+interface FiltrosLocales {
+  texto: string;
+  compatibilidadMinima: number;
+  reputacionMinima: number;
+  valorMinimo: string;
+  valorMaximo: string;
+}
+
+const FILTROS_LOCALES_POR_DEFECTO: FiltrosLocales = {
+  texto: "",
+  compatibilidadMinima: 0,
+  reputacionMinima: 0,
+  valorMinimo: "",
+  valorMaximo: "",
+};
+
+function normalizarTexto(valor: string) {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es");
+}
+
+function aEntero(valor: string) {
+  const digitos = valor.replace(/[^\d]/g, "");
+  return digitos ? Number(digitos) : null;
+}
+
 function ordenar(coincidencias: Coincidencia[], orden: Orden) {
   return [...coincidencias].sort((a, b) => {
     if (orden === "valor") return b.habilidad.valor - a.habilidad.valor;
     if (orden === "nombre") {
       return a.otroNombre.localeCompare(b.otroNombre, "es");
+    }
+    if (orden === "reputacion") {
+      const promedioA = a.reputacion?.promedio;
+      const promedioB = b.reputacion?.promedio;
+      if (promedioA == null && promedioB == null) return b.score - a.score;
+      if (promedioA == null) return 1;
+      if (promedioB == null) return -1;
+      return promedioB - promedioA || b.score - a.score;
     }
     return b.score - a.score;
   });
@@ -218,6 +256,30 @@ export function Matches() {
     useFiltrosCoincidencias(categorias);
   const { categoria, soloMutuo, soloCertificadas, orden } = filtros;
 
+  const [filtrosLocales, setFiltrosLocales] = useState<FiltrosLocales>(
+    FILTROS_LOCALES_POR_DEFECTO,
+  );
+  const {
+    texto,
+    compatibilidadMinima,
+    reputacionMinima,
+    valorMinimo,
+    valorMaximo,
+  } = filtrosLocales;
+  const actualizarLocal = (cambios: Partial<FiltrosLocales>) =>
+    setFiltrosLocales((actuales) => ({ ...actuales, ...cambios }));
+  const hayFiltrosLocales = Boolean(
+    texto ||
+      compatibilidadMinima ||
+      reputacionMinima ||
+      valorMinimo ||
+      valorMaximo,
+  );
+  const limpiarTodo = () => {
+    limpiar();
+    setFiltrosLocales(FILTROS_LOCALES_POR_DEFECTO);
+  };
+
   const { datos, cargandoInicial, actualizando, error, recargar } =
     useRecurso<Coincidencias>(
       (senal) =>
@@ -228,9 +290,48 @@ export function Matches() {
       [categoria, soloMutuo, soloCertificadas],
     );
 
+  const textoBuscado = normalizarTexto(texto.trim());
+  const minimoValor = aEntero(valorMinimo);
+  const maximoValor = aEntero(valorMaximo);
   const coincidencias = useMemo(
-    () => ordenar(datos?.matches ?? [], orden),
-    [datos, orden],
+    () =>
+      ordenar(
+        (datos?.matches ?? []).filter((match) => {
+          if (
+            textoBuscado &&
+            !normalizarTexto(
+              `${match.otroNombre} ${match.habilidad.nombre}`,
+            ).includes(textoBuscado)
+          ) {
+            return false;
+          }
+          if (match.score < compatibilidadMinima) return false;
+          if (
+            reputacionMinima > 0 &&
+            (!match.reputacion ||
+              match.reputacion.promedio < reputacionMinima)
+          ) {
+            return false;
+          }
+          if (minimoValor !== null && match.habilidad.valor < minimoValor) {
+            return false;
+          }
+          if (maximoValor !== null && match.habilidad.valor > maximoValor) {
+            return false;
+          }
+          return true;
+        }),
+        orden,
+      ),
+    [
+      datos,
+      textoBuscado,
+      compatibilidadMinima,
+      reputacionMinima,
+      minimoValor,
+      maximoValor,
+      orden,
+    ],
   );
 
   return (
@@ -319,6 +420,92 @@ export function Matches() {
                         </Select>
                       </FormControl>
 
+                      <TextField
+                        id="matches-buscar"
+                        name="buscar"
+                        label="Buscar"
+                        value={texto}
+                        onChange={(evento) =>
+                          actualizarLocal({ texto: evento.target.value })
+                        }
+                        autoComplete="off"
+                        slotProps={{ htmlInput: { spellCheck: false } }}
+                        sx={{ minWidth: 220 }}
+                      />
+
+                      <FormControl sx={{ minWidth: 200 }} margin="normal">
+                        <InputLabel id="matches-compatibilidad-label">
+                          Compatibilidad mínima
+                        </InputLabel>
+                        <Select
+                          labelId="matches-compatibilidad-label"
+                          id="matches-compatibilidad"
+                          name="compatibilidadMinima"
+                          label="Compatibilidad mínima"
+                          value={compatibilidadMinima}
+                          onChange={(evento) =>
+                            actualizarLocal({
+                              compatibilidadMinima: Number(evento.target.value),
+                            })
+                          }
+                        >
+                          <MenuItem value={0}>0 %</MenuItem>
+                          <MenuItem value={25}>25 %</MenuItem>
+                          <MenuItem value={50}>50 %</MenuItem>
+                          <MenuItem value={75}>75 %</MenuItem>
+                        </Select>
+                      </FormControl>
+
+                      <FormControl sx={{ minWidth: 200 }} margin="normal">
+                        <InputLabel id="matches-calificacion-label">
+                          Calificación mínima
+                        </InputLabel>
+                        <Select
+                          labelId="matches-calificacion-label"
+                          id="matches-calificacion"
+                          name="reputacionMinima"
+                          label="Calificación mínima"
+                          value={reputacionMinima}
+                          onChange={(evento) =>
+                            actualizarLocal({
+                              reputacionMinima: Number(evento.target.value),
+                            })
+                          }
+                        >
+                          <MenuItem value={0}>Cualquiera</MenuItem>
+                          <MenuItem value={3}>3+</MenuItem>
+                          <MenuItem value={4}>4+</MenuItem>
+                        </Select>
+                      </FormControl>
+
+                      <TextField
+                        id="matches-valor-minimo"
+                        name="valorMinimo"
+                        label="Valor mínimo (COP)"
+                        value={valorMinimo}
+                        onChange={(evento) =>
+                          actualizarLocal({ valorMinimo: evento.target.value })
+                        }
+                        autoComplete="off"
+                        slotProps={{ htmlInput: { inputMode: "numeric" } }}
+                        sx={{ minWidth: 200 }}
+                      />
+                      <TextField
+                        id="matches-valor-maximo"
+                        name="valorMaximo"
+                        label="Valor máximo (COP)"
+                        value={valorMaximo}
+                        onChange={(evento) =>
+                          actualizarLocal({ valorMaximo: evento.target.value })
+                        }
+                        autoComplete="off"
+                        slotProps={{ htmlInput: { inputMode: "numeric" } }}
+                        sx={{ minWidth: 200 }}
+                      />
+                      <Typography variant="caption" color="text.secondary">
+                        Importes en COP, por ejemplo {formatearValor(40_000)}.
+                      </Typography>
+
                       <FormControlLabel
                         control={
                           <Checkbox
@@ -358,26 +545,25 @@ export function Matches() {
                           }
                         >
                           <MenuItem value="compatibilidad">
-                            Mejor compatibilidad
+                            Mayor compatibilidad
                           </MenuItem>
                           <MenuItem value="valor">Mayor valor</MenuItem>
                           <MenuItem value="nombre">Nombre</MenuItem>
+                          <MenuItem value="reputacion">
+                            Mejor reputación
+                          </MenuItem>
                         </Select>
                       </FormControl>
 
-                      {hayFiltros ? (
-                        <Button onClick={limpiar}>Limpiar filtros</Button>
+                      {hayFiltros || hayFiltrosLocales ? (
+                        <Button onClick={limpiarTodo}>Limpiar filtros</Button>
                       ) : null}
                     </Stack>
                   </CardContent>
                 </Card>
 
                 <Typography component="p" color="text.secondary" sx={{ mt: 2 }}>
-                  {coincidencias.length}{" "}
-                  {coincidencias.length === 1
-                    ? "coincidencia encontrada"
-                    : "coincidencias encontradas"}
-                  .
+                  {coincidencias.length} coincidencias encontradas
                 </Typography>
 
                 {coincidencias.length === 0 ? (
@@ -389,19 +575,26 @@ export function Matches() {
                         variant="h2"
                         gutterBottom
                       >
-                        {hayFiltros
-                          ? "Sin resultados con estos filtros"
+                        {hayFiltros || hayFiltrosLocales
+                          ? "No hay coincidencias con estos filtros"
                           : "Aún no hay coincidencias"}
                       </Typography>
                       <Stack spacing={2} alignItems="flex-start">
+                        {hayFiltros || hayFiltrosLocales ? (
+                          <FilterAltOffIcon
+                            aria-hidden="true"
+                            color="action"
+                            sx={{ fontSize: 48 }}
+                          />
+                        ) : null}
                         <Typography color="text.secondary">
-                          {hayFiltros
-                            ? "No hay coincidencias con estos filtros. Prueba quitar alguno."
+                          {hayFiltros || hayFiltrosLocales
+                            ? "Prueba con otros criterios o limpia los filtros."
                             : "Por ahora nadie ofrece algo que coincida con lo que buscas. Vuelve a revisar más tarde."}
                         </Typography>
-                        {hayFiltros ? (
-                          <Button onClick={limpiar} variant="outlined">
-                            Quitar filtros
+                        {hayFiltros || hayFiltrosLocales ? (
+                          <Button onClick={limpiarTodo} variant="outlined">
+                            Limpiar filtros
                           </Button>
                         ) : (
                           <Button

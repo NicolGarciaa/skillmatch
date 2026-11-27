@@ -75,12 +75,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(EVENTO_SESION_EXPIRADA, alExpirar);
   }, []);
 
-  const iniciarSesion = useCallback(async (correo: string, password: string) => {
-    const respuesta = await iniciarSesionApi({ correo, password });
-    establecerTokenCsrf(respuesta.csrfToken);
-    setUsuario(respuesta.user);
-    setMensajeSesion(null);
-  }, []);
+  const iniciarSesion = useCallback(
+    async (correo: string, password: string) => {
+      await iniciarSesionApi({ correo, password });
+      await refrescar();
+      setMensajeSesion(null);
+    },
+    [refrescar],
+  );
 
   const registrarse = useCallback(
     async (nombre: string, correo: string, password: string) => {
@@ -90,12 +92,10 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   );
 
   const cerrarSesion = useCallback(async () => {
-    const respuesta = await cerrarSesionApi();
-    establecerTokenCsrf(respuesta.csrfToken);
-    setUsuario(null);
-    setCategorias([]);
+    await cerrarSesionApi();
+    await refrescar();
     setMensajeSesion(null);
-  }, []);
+  }, [refrescar]);
 
   const valor = useMemo<ValorSesion>(
     () => ({

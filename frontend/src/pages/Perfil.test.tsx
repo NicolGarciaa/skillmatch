@@ -5,19 +5,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   agregarHabilidad,
   actualizarPerfil,
+  cerrarSesion as cerrarSesionApi,
   eliminarHabilidad,
+  iniciarSesion as iniciarSesionApi,
   obtenerPerfil,
   obtenerSesion,
 } from "../api/skillmatch";
-import { ApiError } from "../api/client";
+import { ApiError, tokenCsrfActual } from "../api/client";
 import type { Perfil as PerfilApi } from "../api/types";
+import { useSesion } from "../auth/SesionContexto";
 import { Perfil } from "./Perfil";
 import { declaracionesBase, declaracionesEnAncho } from "../test/estilos";
 import { renderizar } from "../test/utilidades";
 import {
+  CATEGORIAS,
   PERFIL_LAURA,
   PERFIL_LAURA_ACTUALIZADO,
+  SESION_ANONIMA,
   SESION_LAURA,
+  USUARIO_LAURA,
 } from "../test/datos";
 
 vi.mock("../api/skillmatch", async (importOriginal) => {
@@ -25,6 +31,8 @@ vi.mock("../api/skillmatch", async (importOriginal) => {
   return {
     ...actual,
     obtenerSesion: vi.fn(),
+    iniciarSesion: vi.fn(),
+    cerrarSesion: vi.fn(),
     obtenerPerfil: vi.fn(),
     agregarHabilidad: vi.fn(),
     actualizarPerfil: vi.fn(),
@@ -32,9 +40,23 @@ vi.mock("../api/skillmatch", async (importOriginal) => {
   };
 });
 
+function CicloSesion() {
+  const { cerrarSesion, iniciarSesion } = useSesion();
+  return (
+    <>
+      <button onClick={() => void cerrarSesion()}>Cerrar sesión</button>
+      <button onClick={() => void iniciarSesion("laura@demo.com", "password")}>
+        Iniciar sesión
+      </button>
+    </>
+  );
+}
+
 describe("Perfil", () => {
   beforeEach(() => {
     vi.mocked(obtenerSesion).mockResolvedValue(SESION_LAURA);
+    vi.mocked(iniciarSesionApi).mockReset();
+    vi.mocked(cerrarSesionApi).mockReset();
     vi.mocked(obtenerPerfil).mockReset();
     vi.mocked(agregarHabilidad).mockReset();
   });
@@ -345,5 +367,61 @@ describe("Perfil", () => {
     expect(screen.getByLabelText("Habilidad")).toBeInTheDocument();
     expect(screen.getByLabelText("Valor aproximado (COP)")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Agregar" })).toBeInTheDocument();
+  });
+
+  it("mantiene las opciones de Categoría tras cerrar e iniciar sesión", async () => {
+    const usuario = userEvent.setup();
+    vi.mocked(obtenerPerfil).mockResolvedValue(PERFIL_LAURA);
+    vi.mocked(obtenerSesion)
+      .mockResolvedValueOnce(SESION_LAURA)
+      .mockResolvedValueOnce(SESION_ANONIMA)
+      .mockResolvedValue(SESION_LAURA);
+    vi.mocked(cerrarSesionApi).mockResolvedValue({
+      authenticated: false,
+      user: null,
+      csrfToken: "csrf-anonimo",
+      message: "Sesión cerrada",
+    });
+    vi.mocked(iniciarSesionApi).mockResolvedValue({
+      authenticated: true,
+      user: USUARIO_LAURA,
+      csrfToken: "csrf-laura",
+      message: "Sesión iniciada",
+    });
+
+    renderizar(
+      <>
+        <Perfil />
+        <CicloSesion />
+      </>,
+    );
+    await screen.findByText("Clases de Python");
+
+    await usuario.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    await waitFor(() => expect(tokenCsrfActual()).toBe("csrf-anonimo"));
+
+    await usuario.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+    await waitFor(() => expect(tokenCsrfActual()).toBe("csrf-laura"));
+
+    await usuario.click(screen.getByRole("combobox", { name: "Categoría" }));
+    expect(
+      await screen.findByRole("option", { name: "Programación" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Diseño" }),
+    ).toBeInTheDocument();
+  });
+
+  it("ofrece el catálogo completo de la sesión en el formulario", async () => {
+    const usuario = userEvent.setup();
+    vi.mocked(obtenerPerfil).mockResolvedValue(PERFIL_LAURA);
+
+    renderizar(<Perfil />);
+    await screen.findByText("Clases de Python");
+
+    await usuario.click(screen.getByRole("combobox", { name: "Categoría" }));
+    expect(
+      screen.getAllByRole("option").map((opcion) => opcion.textContent),
+    ).toEqual(CATEGORIAS);
   });
 });

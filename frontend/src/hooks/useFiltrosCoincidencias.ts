@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 /** Órdenes admitidos para la lista de coincidencias. */
-export const ORDENES = ["compatibilidad", "valor", "nombre"] as const;
+export const ORDENES = [
+  "compatibilidad",
+  "valor",
+  "nombre",
+  "reputacion",
+] as const;
 export type Orden = (typeof ORDENES)[number];
 
 export interface FiltrosCoincidencias {

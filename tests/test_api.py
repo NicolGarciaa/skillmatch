@@ -18,6 +18,26 @@ from backend import create_app
 from backend.db import init_db
 
 
+CATEGORIAS_ESPERADAS = [
+    "Programación",
+    "Diseño",
+    "Idiomas",
+    "Música",
+    "Marketing",
+    "Matemáticas",
+    "Otro",
+    "Diseño gráfico",
+    "Educación y tutorías",
+    "Fotografía y video",
+    "Redacción y traducción",
+    "Contabilidad y finanzas",
+    "Cocina",
+    "Deporte y bienestar",
+    "Manualidades",
+    "Mantenimiento y reparaciones",
+]
+
+
 class ApiBase(unittest.TestCase):
     CSRF = False
 
@@ -171,7 +191,19 @@ class PruebasCuentasApi(ApiBase):
         self.assertFalse(datos["authenticated"])
         self.assertIsNone(datos["user"])
         self.assertTrue(datos["csrfToken"])
-        self.assertIn("Programación", datos["categories"])
+        self.assertEqual(datos["categories"], CATEGORIAS_ESPERADAS)
+
+    def test_catalogo_categorias_expuesto(self):
+        """API-08b | Consultar el catálogo | /session y /categories devuelven el orden acordado"""
+        c = self.cliente()
+        self.assertEqual(
+            self.json(self.get(c, "/api/v1/categories"))["categories"],
+            CATEGORIAS_ESPERADAS,
+        )
+        self.assertEqual(
+            self.json(self.get(c, "/api/v1/session"))["categories"],
+            CATEGORIAS_ESPERADAS,
+        )
 
     def test_sesion_autenticada(self):
         """API-09 | Consultar la sesión después de entrar | Devuelve el usuario y su rol"""

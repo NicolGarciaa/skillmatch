@@ -74,8 +74,8 @@ const BENEFICIOS: Beneficio[] = [
  * volver a ejecutar las pruebas del inicio.
  */
 const METRICAS = [
-  { valor: 90, etiqueta: "pruebas del backend" },
-  { valor: 132, etiqueta: "pruebas del frontend" },
+  { valor: 91, etiqueta: "pruebas del backend" },
+  { valor: 156, etiqueta: "pruebas del frontend" },
   { valor: 21, etiqueta: "rutas de la API" },
 ];
 

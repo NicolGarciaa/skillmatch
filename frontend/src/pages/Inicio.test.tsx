@@ -124,8 +124,8 @@ describe("Inicio", () => {
     const definiciones = within(franja).getAllByRole("definition");
 
     expect(terminos.map((nodo) => nodo.textContent)).toEqual([
-      "90",
-      "132",
+      "91",
+      "156",
       "21",
     ]);
     expect(definiciones.map((nodo) => nodo.textContent)).toEqual([
